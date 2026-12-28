@@ -1,5 +1,5 @@
 // Работа без интернета. Сначала сеть, поэтому обновления приходят сами; без сети берём копию.
-const CACHE='moy-plan-v2';
+const CACHE='moy-plan-v3';
 const FILES=[
  "./",
  "css/style.css",
