@@ -14,8 +14,11 @@ export function items(d){
   a=a.map((i,n)=>{if(i[4]===1)return{id:'i'+n,t:i[0],n:i[1],q:i[2],go:i[3],x:1};
     if(i[1]){const f=DISHES[i[1]];return{id:'i'+n,t:i[0],n:f[0],q:f[1],go:f[2]?'rec:'+f[2]:''}}
     return{id:'i'+n,t:i[0],n:i[2],q:i[3],go:i[4]?'rec:'+i[4]:''}});
-  const c=get('care').start;
-  if(c&&d>=c){const k=diff(c,d),az=k%2==0||(k>=14&&k<28);
-    a.unshift({id:'am',t:'Утро',n:'Уход: умыться, Celimax, крем Round Lab',q:'3 минуты',go:'care:',x:1});
-    a.push({id:'pm',t:'Вечер',n:'Уход: пенка'+(az?', зелёный крем Aravia':', Celimax')+', крем Round Lab',q:az?'Aravia на всю зону высыпаний, если нет раздражения':'5 минут',go:'care:',x:1})}
+  // Утро и вечер: каждый шаг отмечается отдельно
+  const c=get('care').start,on=c&&d>=c,k=on?diff(c,d):0,az=k%2==0||(k>=14&&k<28);
+  a.unshift({id:'am',t:'Утро',n:'Утренний уход',q:'',x:1,go:'care:',steps:[{id:'a1',n:'Почистить зубы'},...(on?[{id:'a2',n:'Умыться'},{id:'a3',n:'Тонер Celimax'},{id:'a4',n:'Крем Round Lab'}]:[])]});
+  a.push({id:'pm',t:'Вечер',n:'Вечерний уход',q:'Нет сил? Хватит зубов и пенки.',x:1,go:'care:',steps:[{id:'p1',n:'Почистить зубы'},...(on?[{id:'p2',n:'Пенка Round Lab'},{id:'p3',n:az?'Aravia на зону высыпаний':'Тонер Celimax'},{id:'p4',n:'Крем Round Lab'},{id:'p5',n:'Маска для губ'}]:[])]});
   return a}
+
+// Всё, что можно отметить за день, одним списком
+export const units=d=>items(d).flatMap(i=>i.steps?i.steps.map(s=>({...s,t:i.t,q:i.n})):[i]);
